@@ -2,13 +2,16 @@
 
 ## Reporting a vulnerability
 
-If you find a security issue in BitM Shield — a detection bypass, a
+If you find a security issue in BitM Shield (a detection bypass, a
 false-negative class, a way for a malicious page to disable the
 extension's warning, an issue with the Shadow DOM overlay, or anything
-else that affects the extension's ability to protect a user — please
+else that affects the extension's ability to protect a user), please
 report it privately first.
 
 **Email:** `security@lexlabtools.com`
+
+Reports go directly to Leo, the researcher who built and maintains
+the extension.
 
 Please do not open a public GitHub issue for security reports. Public
 issues are appropriate for false positives, feature requests, install
@@ -63,4 +66,4 @@ coordinate.
 
 ---
 
-LexLab Tools — `security@lexlabtools.com` — `lexlabtools.com`
+LexLab Tools (`security@lexlabtools.com`, `lexlabtools.com`)

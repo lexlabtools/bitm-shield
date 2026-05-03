@@ -1,4 +1,4 @@
-# Changelog — BitM Shield
+# Changelog: BitM Shield
 
 All notable changes to this extension are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -6,37 +6,37 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [1.0.0] — 2026-05-02
+## [1.0.0] - 2026-05-02
 
-Initial public release. Built and verified live against an active
-Browser-in-the-Middle attack framework (LexLab's own offensive research
-implementation).
+Initial public release. Built and verified against live
+Browser-in-the-Middle attack tooling in a controlled research
+lab environment.
 
 ### Detection capabilities
 
 - **RFB/VNC protocol handshake detection** via WebSocket constructor
   patching (page-world injection at `document_start`). Fires on the first
   server frame matching `RFB \d{3}\.\d{3}\n`. Weight: 100.
-- **noVNC library fingerprinting** — global variables (`window.RFB`,
+- **noVNC library fingerprinting**: global variables (`window.RFB`,
   `window.WebUtil`, `window.Keyboard`, `window.Mouse`, `window.Websock`),
   DOM element IDs (`#noVNC_canvas`, `#noVNC_screen`, `#noVNC_container`,
   `#noVNC_connect_button`, `#noVNC_status`), classes, and script imports
   containing `rfb.js` / `websockify`. Weight: 90.
-- **Origin mismatch with IdP visual cues** — page mimics Google/Microsoft
+- **Origin mismatch with IdP visual cues**: page mimics Google/Microsoft
   login but `location.hostname` is not in the legitimate-IdP allowlist.
   Weight: 55.
-- **Canvas-only login pattern** — login-context page (URL or title
+- **Canvas-only login pattern**: login-context page (URL or title
   suggests authentication) with a `<canvas>` element but zero
   `<input type="password">` in the real DOM. Weight: 50.
-- **WebSocket to non-IdP host during login** — any WS connection while
+- **WebSocket to non-IdP host during login**: any WS connection while
   the page is in login context, host not on the IdP allowlist. Weight: 40.
-- **BitM lure path pattern** — URL matches `/f/<alphanumeric-slug>`
-  matching the framework's lure routing convention. Weight: 20.
+- **BitM lure path pattern**: URL matches `/f/<alphanumeric-slug>`,
+  a common BitM lure URL convention. Weight: 20.
 
 ### User experience
 
-- Shadow DOM-isolated warning overlay attached to `<html>` element —
-  immune to page CSS and JS attempts at removal.
+- Shadow DOM-isolated warning overlay attached to `<html>` element.
+  Immune to page CSS and JS attempts at removal.
 - Three risk levels: SAFE (0–39), CAUTION (40–79, amber banner),
   DANGER (80+, red blocking banner).
 - Toolbar badge reflects current tab's risk level (no badge / amber `!` /
@@ -56,14 +56,17 @@ implementation).
 - Local-only ephemeral storage (per-tab risk state, cleared on close).
 - Minimal permission set: `storage`, `notifications`, `activeTab`,
   `<all_urls>` host permission.
-- Open-source under MIT — fully auditable.
+- Open-source under MIT, fully auditable.
 
 ### Verified against
 
-- LexLab BitM offensive framework v1.0 (the matching offensive research
-  tool by the same author). 1.5-second detection latency end-to-end:
-  page load → WebSocket open → RFB handshake → red banner injected.
+- Live BitM tooling in lab. 1.5-second end-to-end detection latency:
+  page load to WebSocket open to RFB handshake to red banner injected.
 
 ---
 
-By **LexLab Tools** — [lexlabtools.com](https://lexlabtools.com).
+By **LexLab Tools** ([lexlabtools.com](https://lexlabtools.com)).
+
+## Contact
+
+security@lexlabtools.com (Leo, LexLab Tools)
