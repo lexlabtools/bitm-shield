@@ -3,8 +3,7 @@
 **Real-time defense against Browser-in-the-Middle (BitM) phishing attacks.**
 
 Built by [LexLab Tools](https://lexlabtools.com) — a security research lab
-focused on offensive/defensive duality: build the attack, then build the
-defense against it.
+focused on adversary tradecraft analysis and free, open defensive tooling.
 
 ---
 
@@ -154,7 +153,7 @@ GitHub issues (link below) or `security@lexlabtools.com`.
 - Source code: this repository
 - Research paper covering the full BitM threat model:
   [Gmail BitM Defense Bundle](https://lexlabtools.com/security/gmail-bitm-defense/) *(by LexLab)* — four-part write-up covering threat model, detection, mitigations, and incident response
-- LexLab Tools works both sides of security — every attack class we research, we ship a free defense for. This extension is the matching defense against a Browser-in-the-Middle framework we built and tested in our own lab.
+- LexLab Tools is a defender-first security research lab — every attack class we study, we ship a free defense for. This extension is the matching defense against the BitM technique, which we replicated in our research lab to study its detection surface in detail.
 
 ---
 
@@ -170,10 +169,10 @@ LexLab Tools.
 ## About LexLab Tools
 
 LexLab Tools is a security research lab founded by **Leo**, a red team
-operator and Python/Django developer. We build paired offensive/defensive
-tooling: every attack class we research, we ship a free defense against.
+operator and Python/Django developer. We research attacker tradecraft and
+ship free, open defenses for every attack class we study.
 
 🌐 [lexlabtools.com](https://lexlabtools.com)
 📧 security@lexlabtools.com
 
-> *We build the attack, then we build the cure.*
+> *Research the attack. Ship the defense.*
