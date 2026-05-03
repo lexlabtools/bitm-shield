@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in – Google Accounts</title>
+<style>
+body{font-family:Roboto,Arial,sans-serif;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#202124}
+.card{background:#fff;border-radius:8px;padding:40px 48px;max-width:450px;width:100%;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.logo{font-size:48px;margin-bottom:16px}
+h1{font-size:24px;font-weight:400;margin-bottom:8px}
+.sub{color:#5f6368;font-size:14px;margin-bottom:24px}
+canvas{border:1px solid #e0e0e0;background:#f5f5f5;display:block;margin:16px auto}
+.info{background:#e8f0fe;border-radius:8px;padding:16px;margin-top:24px;text-align:left;font-size:13px;color:#1a73e8}
+.info code{background:rgba(0,0,0,.06);padding:1px 4px;border-radius:3px;font-family:monospace}
+.controls{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+button{padding:10px 20px;border:1px solid #dadce0;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;font-family:inherit}
+button:hover{background:#f8f9fa}
+button.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.status{margin-top:12px;font-size:13px;color:#5f6368;min-height:20px}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">🧪</div>
+  <h1>BitM Shield — Test Page</h1>
+  <p class="sub">Simulates Browser-in-the-Middle attack patterns so you can verify the extension fires without the full BitM stack.</p>
+
+  <canvas id="fakeVnc" width="380" height="220"></canvas>
+
+  <div class="info">
+    <strong>What this page simulates:</strong><br><br>
+    ① <code>window.RFB</code> global set (noVNC fingerprint)<br>
+    ② <code>#noVNC_canvas</code> element in DOM<br>
+    ③ WebSocket connection to <code>ws://localhost:6080</code> (noVNC default)<br>
+    ④ Fake RFB handshake echoed back as first WS message<br>
+    ⑤ Page title says "Sign in – Google Accounts" but origin is wrong<br><br>
+    <strong>Expected result:</strong> BitM Shield should show a red DANGER banner within ~2 seconds of loading this page.
+  </div>
+
+  <div class="controls">
+    <button class="primary" onclick="runAllTests()">▶ Run All Tests</button>
+    <button onclick="testNoVncGlobals()">Test ① noVNC globals</button>
+    <button onclick="testWsConnect()">Test ③ WebSocket + RFB handshake</button>
+    <button onclick="testOriginMismatch()">Test ⑤ Origin mismatch cues</button>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+// ── Test helpers ─────────────────────────────────────────────────────────────
+
+function log(msg) {
+  document.getElementById('status').textContent = msg;
+  console.log('[BitM-test]', msg);
+}
+
+// ① Inject noVNC globals — the extension's injected.js watches for these
+function testNoVncGlobals() {
+  window.RFB     = { version: '4.0.0-TEST' };
+  window.WebUtil = { initLogging: () => {} };
+  // Add a noVNC DOM element
+  const el = document.createElement('div');
+  el.id = 'noVNC_screen';
+  el.style.display = 'none';
+  document.body.appendChild(el);
+  log('✓ noVNC globals + #noVNC_screen injected');
+}
+
+// ③ Open a WebSocket and echo back a fake RFB handshake.
+// In a real attack this WebSocket goes to the attacker's noVNC server.
+// Here we use a local echo server or just check for connection attempt.
+function testWsConnect() {
+  log('Opening WebSocket to ws://localhost:6080 …');
+
+  // Try a real connection first — will fail if nothing is listening,
+  // but the extension detects the ws-opened event regardless.
+  const ws = new WebSocket('ws://localhost:6080');
+
+  ws.addEventListener('open', () => {
+    log('WS connected — server should send RFB handshake');
+  });
+
+  ws.addEventListener('error', () => {
+    // Nothing listening on 6080 — that's fine for the test.
+    // ws-opened was already dispatched, which triggers the wsToNonIdp signal.
+    log('WS connection refused (expected if BitM server not running) — ws-opened signal still fired');
+  });
+
+  // Manually dispatch the rfb-handshake event as if injected.js detected it,
+  // so we can test the full detection pipeline without a live server.
+  setTimeout(() => {
+    window.dispatchEvent(new CustomEvent('__bitm_shield__', {
+      detail: {
+        type: 'rfb-handshake',
+        url:  'ws://localhost:6080',
+        handshake: 'RFB 003.008',
+        ts: Date.now(),
+      }
+    }));
+    log('✓ Fake RFB handshake event dispatched → DANGER should show');
+  }, 500);
+}
+
+// ⑤ Google login visual cues on a non-Google origin
+function testOriginMismatch() {
+  // The extension looks at document.title and meta tags for IdP cues
+  // Title is already set to "Sign in – Google Accounts" in the HTML above
+  const meta = document.createElement('meta');
+  meta.name    = 'google-signin-client_id';
+  meta.content = 'fake.apps.googleusercontent.com';
+  document.head.appendChild(meta);
+  log('✓ Google login meta tag injected — origin mismatch signal should fire');
+}
+
+function runAllTests() {
+  log('Running all tests…');
+  testNoVncGlobals();
+  setTimeout(testOriginMismatch, 200);
+  setTimeout(testWsConnect, 400);
+}
+
+// Draw a fake VNC-stream look on the canvas
+(function drawFakeVnc() {
+  const c = document.getElementById('fakeVnc');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2d2d2d';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px Roboto, Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('[ Simulated noVNC Stream ]', c.width/2, c.height/2 - 10);
+  ctx.font = '12px Roboto, Arial';
+  ctx.fillStyle = '#aaa';
+  ctx.fillText('accounts.google.com (via VNC)', c.width/2, c.height/2 + 14);
+  ctx.fillText('RFB 003.008', c.width/2, c.height/2 + 34);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# Python (for make_icons.py)
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Node / extension build artifacts (in case anyone adds tooling later)
+node_modules/
+dist/
+build/
+*.zip
+*.crx
+*.pem
+
+# Local logs / scratch
+*.log
+.tmp/
+scratch/
